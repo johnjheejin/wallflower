@@ -1,4 +1,4 @@
-const { SUPABASE_URL, SUPABASE_ANON_KEY } = window.AFTERMEET;
+const { SUPABASE_URL, SUPABASE_ANON_KEY } = window.WALLFLOWER;
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const $ = (s) => document.querySelector(s);
