@@ -11,4 +11,4 @@ Built from scratch at Supabase Builder Day Seoul (10 Dec 2026).
 - **Realtime**: the wall subscribes to `attendees` inserts (postgres_changes)
 
 ## Run
-Static site in `public/`. Set your project URL and anon key in `public/config.js`, apply `supabase/schema.sql`, then serve `public/`.
+Static site in `docs/`. Set your project URL and anon key in `docs/config.js`, apply `supabase/schema.sql`, then serve `docs/`.
