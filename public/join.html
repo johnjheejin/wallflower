@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head>
+<title>Join the wall · aftermeet</title>
+<meta name="description" content="Drop your name and one link to appear on this event's live attendee wall.">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="/config.js"></script><script src="/app.js" defer></script>
+</head><body><div class="wrap" style="max-width:520px">
+<a href="/" class="eyebrow" style="text-decoration:none">aftermeet</a>
+<h2 style="margin-top:16px">You're at<br><span id="title" style="color:var(--accent)">…</span></h2>
+<p class="muted">Add yourself to the live wall. People can tap your card to find you — tonight or next month.</p>
+<form id="join" class="card">
+  <label for="name">Your name</label>
+  <input id="name" maxlength="60" required autocomplete="name" placeholder="Heejin">
+  <label for="link">One link (LinkedIn, X, GitHub, site)</label>
+  <input id="link" maxlength="300" inputmode="url" autocapitalize="off" placeholder="linkedin.com/in/you">
+  <label for="intro">What are you working on? <span class="dim">(optional)</span></label>
+  <input id="intro" maxlength="120" placeholder="Building a QR networking app">
+  <button class="btn" id="go" type="submit" style="width:100%;justify-content:center;margin-top:20px">Join the wall →</button>
+  <div class="err" id="err"></div>
+</form>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const slug = param("s");
+  const ev = slug && await getEvent(slug).catch(() => null);
+  if (!ev) { $("#title").textContent = "an unknown event"; $("#go").disabled = true; return; }
+  $("#title").textContent = ev.name;
+  $("#join").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = $("#name").value.trim();
+    if (!name) return;
+    $("#go").disabled = true; $("#err").textContent = "";
+    const row = { event_id: ev.id, name, link: normalizeLink($("#link").value), intro: $("#intro").value.trim() || null };
+    const { error } = await sb.from("attendees").insert(row);
+    if (error) { $("#err").textContent = error.message; $("#go").disabled = false; return; }
+    location.href = "/e.html?s=" + encodeURIComponent(slug) + "&joined=1";
+  });
+});
+</script>
+</body></html>
