@@ -18,6 +18,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   catch { $('#qr').textContent = 'Use the join button below'; }
   $('#present').onclick = async () => {
     const enabled = !document.body.classList.contains('presentation');
+    if (enabled) { $('#search').value = ''; $('#search').dispatchEvent(new Event('input')); }
     document.body.classList.toggle('presentation', enabled);
     $('#present').setAttribute('aria-pressed', String(enabled));
     $('#present').textContent = enabled ? 'Exit presentation ↙' : 'Present ↗';
