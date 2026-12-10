@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('#qr-panel').hidden = false;
   if (param('joined')) $('#joined').hidden = false;
   const joinUrl = new URL('join.html?s=' + encodeURIComponent(slug), location.href).href;
-  $('#joinurl').textContent = new URL(joinUrl).host + new URL(joinUrl).pathname;
+  $('#joinurl').textContent = joinUrl.replace(/^https?:\/\//, '');
   $('#joinbtn').href = joinUrl;
   $('#copy').onclick = async () => {
     try { await navigator.clipboard.writeText(joinUrl); toast('Invite link copied. Pass it on.'); }
