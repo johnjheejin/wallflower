@@ -1,4 +1,4 @@
 window.WALLFLOWER = {
-  SUPABASE_URL: "__SUPABASE_URL__",
-  SUPABASE_ANON_KEY: "__SUPABASE_ANON_KEY__",
+  SUPABASE_URL: "https://ahgoxlhrnfwjfwvtbzzq.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_5XWRbT_Hzx5x31OZkGi5mQ_hgpwbSHt",
 };
