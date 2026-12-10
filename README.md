@@ -1,6 +1,6 @@
-# aftermeet live
+# Wallflower
 
-> The meet doesn't end after the meet.
+> Nobody stays a wallflower. Scan, and you are on the wall.
 
 Scan a QR at an event, drop your name and one link, and appear on the live attendee wall instantly. The wall stays up after the event so people can find each other later.
 
