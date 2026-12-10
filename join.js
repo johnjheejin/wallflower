@@ -15,6 +15,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     let link;
     try { link = normalizeLink($('#link').value); }
     catch { $('#err').textContent = 'That link doesn’t look quite right. Try a website address or @handle.'; $('#link').focus(); return; }
+    if (link && link.length > 300) { $('#err').textContent = 'That link is too long. Use a shorter profile URL (300 characters maximum).'; $('#link').focus(); return; }
     $('#go').disabled = true; $('#go').textContent = 'Making your entrance…'; $('#err').textContent = '';
     try {
       const row = { event_id: ev.id, name, link, intro: $('#intro').value.trim() || null };
