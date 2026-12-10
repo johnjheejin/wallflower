@@ -43,6 +43,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     people.set(p.id, p);
     $('#grid').insertAdjacentHTML('afterbegin', personCard(p, isNew));
     $('#count').textContent = people.size; $('#empty').hidden = true;
+    $('.count-block span').innerHTML = (people.size === 1 ? 'person.' : 'people.') + '<br>possibilities.';
     if (isNew) { $('#activity').textContent = p.name + ' just joined. Say hello!'; toast(p.name + ' just joined the room ↗'); }
     filterPeople();
   };
