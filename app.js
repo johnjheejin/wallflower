@@ -14,31 +14,38 @@ function normalizeLink(raw) {
   const v = (raw || "").trim();
   if (!v) return null;
   if (/^@?[A-Za-z0-9_.-]{1,40}$/.test(v) && !v.includes(".")) return `https://x.com/${v.replace(/^@/, "")}`;
-  return /^https?:\/\//i.test(v) ? v : `https://${v}`;
+  if (/^[a-z][a-z\d+.-]*:/i.test(v) && !/^https?:\/\//i.test(v)) throw new Error('Invalid link');
+  const url = new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`);
+  if (!['http:', 'https:'].includes(url.protocol) || !url.hostname.includes('.') || url.username || url.password) throw new Error('Invalid link');
+  return url.href;
 }
 
 function platform(link) {
   if (!link) return null;
   try {
     const h = new URL(link).hostname.replace(/^www\./, "");
-    if (h.includes("linkedin")) return "LinkedIn";
-    if (h === "x.com" || h.includes("twitter")) return "X";
-    if (h.includes("github")) return "GitHub";
-    if (h.includes("instagram")) return "Instagram";
+    if (h === 'linkedin.com' || h.endsWith('.linkedin.com')) return "LinkedIn";
+    if (h === "x.com" || h === 'twitter.com') return "X";
+    if (h === 'github.com') return "GitHub";
+    if (h === 'instagram.com') return "Instagram";
     return h;
   } catch { return null; }
 }
 
 function personCard(p, isNew) {
-  const initial = esc((p.name || "?").trim().charAt(0).toUpperCase());
-  const plat = platform(p.link);
-  const inner = `<div class="avatar">${initial}</div>
+  const initial = esc((Array.from((p.name || '').trim())[0] || '?').toUpperCase());
+  const tone = Array.from(p.name || '').reduce((sum, c) => sum + c.codePointAt(0), 0) % 5;
+  let link = null;
+  try { if (p.link) link = normalizeLink(p.link); } catch { /* Ignore unsafe profile URLs from stored records. */ }
+  const plat = platform(link);
+  const inner = `<div class="avatar" data-tone="${tone}">${initial}</div>
     <div class="name">${esc(p.name)}</div>
     ${p.intro ? `<div class="intro">${esc(p.intro)}</div>` : ""}
     ${plat ? `<span class="tag">${esc(plat)} ↗</span>` : ""}`;
-  return p.link
-    ? `<a class="person${isNew ? " new" : ""}" href="${esc(p.link)}" target="_blank" rel="noopener">${inner}</a>`
-    : `<div class="person${isNew ? " new" : ""}">${inner}</div>`;
+  const attrs = `class="person${isNew ? " new" : ""}" data-id="${esc(p.id || '')}"`;
+  return link
+    ? `<a ${attrs} href="${esc(link)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(p.name)} — open ${esc(plat || 'profile')} in a new tab">${inner}</a>`
+    : `<div ${attrs}>${inner}</div>`;
 }
 
 async function getEvent(slug) {
@@ -48,8 +55,10 @@ async function getEvent(slug) {
 }
 
 function toast(msg) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
   const t = document.createElement("div");
   t.className = "toast";
+  t.setAttribute('role', 'status');
   t.textContent = msg;
   document.body.appendChild(t);
   setTimeout(() => t.remove(), 2600);
