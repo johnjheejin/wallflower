@@ -19,6 +19,8 @@ create index if not exists attendees_event_idx on public.attendees(event_id, cre
 alter table public.events enable row level security;
 alter table public.attendees enable row level security;
 
+grant select, insert on public.events, public.attendees to anon, authenticated;
+
 drop policy if exists "events readable" on public.events;
 create policy "events readable" on public.events for select to anon, authenticated using (true);
 drop policy if exists "events insertable" on public.events;
