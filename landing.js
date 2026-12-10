@@ -21,6 +21,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (error || !data.length) return;
     $('#preview-grid').innerHTML = data.map(p => personCard(p, false)).join('');
     $('#preview-empty').hidden = true;
-    $('#preview-count').textContent = count + ' people. Endless possibilities.';
+    $('#preview-count').textContent = count + (count === 1 ? ' person.' : ' people.') + ' Endless possibilities.';
   } catch { /* Calls to action still work without a preview. */ }
 });
