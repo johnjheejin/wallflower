@@ -1,9 +1,9 @@
 <!doctype html><html lang="en"><head>
 <title>Join the wall · Wallflower</title>
 <meta name="description" content="Drop your name and one link to appear on this event's live attendee wall.">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="/config.js"></script><script src="/app.js" defer></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="config.js"></script><script src="app.js" defer></script>
 </head><body><div class="wrap" style="max-width:520px">
-<a href="/" class="eyebrow" style="text-decoration:none">Wallflower</a>
+<a href="./" class="eyebrow" style="text-decoration:none">Wallflower</a>
 <h2 style="margin-top:16px">You're at<br><span id="title" style="color:var(--accent)">…</span></h2>
 <p class="muted">Add yourself to the live wall. People can tap your card to find you — tonight or next month.</p>
 <form id="join" class="card">
@@ -31,7 +31,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const row = { event_id: ev.id, name, link: normalizeLink($("#link").value), intro: $("#intro").value.trim() || null };
     const { error } = await sb.from("attendees").insert(row);
     if (error) { $("#err").textContent = error.message; $("#go").disabled = false; return; }
-    location.href = "/e.html?s=" + encodeURIComponent(slug) + "&joined=1";
+    location.href = "e.html?s=" + encodeURIComponent(slug) + "&joined=1";
   });
 });
 </script>

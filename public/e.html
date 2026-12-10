@@ -1,10 +1,10 @@
 <!doctype html><html lang="en"><head>
 <title>Wallflower — live attendee wall</title>
 <meta name="description" content="Scan the QR to join this event's live attendee wall. Built on Supabase Realtime.">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="/config.js"></script><script src="/app.js" defer></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="config.js"></script><script src="app.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head><body><div class="wrap">
-<div class="row" style="justify-content:space-between"><a href="/" class="eyebrow" style="text-decoration:none">← Wallflower</a><span class="live"><span class="dot"></span><b id="count">0</b>&nbsp;on the wall</span></div>
+<div class="row" style="justify-content:space-between"><a href="./" class="eyebrow" style="text-decoration:none">← Wallflower</a><span class="live"><span class="dot"></span><b id="count">0</b>&nbsp;on the wall</span></div>
 <div class="screen" style="margin-top:24px">
   <div style="text-align:center">
     <div class="qrbox"><div id="qr"></div></div>
@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (!ev) { $("#title").textContent = "Event not found"; $("#empty").remove(); return; }
   document.title = ev.name + " · Wallflower";
   $("#title").textContent = ev.name;
-  const joinUrl = location.origin + "/join.html?s=" + encodeURIComponent(slug);
+  const joinUrl = new URL("join.html", location.href).href.split("?")[0] + "?s=" + encodeURIComponent(slug);
   $("#joinurl").textContent = joinUrl.replace(/^https?:\/\//, "");
   $("#joinbtn").href = joinUrl;
   $("#copy").onclick = () => navigator.clipboard.writeText(joinUrl).then(() => toast("Join link copied"));
