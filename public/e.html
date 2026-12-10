@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head>
+<title>aftermeet — live attendee wall</title>
+<meta name="description" content="Scan the QR to join this event's live attendee wall. Built on Supabase Realtime.">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="/config.js"></script><script src="/app.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head><body><div class="wrap">
+<div class="row" style="justify-content:space-between"><a href="/" class="eyebrow" style="text-decoration:none">← aftermeet</a><span class="live"><span class="dot"></span><b id="count">0</b>&nbsp;on the wall</span></div>
+<div class="screen" style="margin-top:24px">
+  <div style="text-align:center">
+    <div class="qrbox"><div id="qr"></div></div>
+    <div class="eyebrow" style="margin-top:16px">Scan to join</div>
+    <div class="mono dim" style="font-size:13px;margin-top:4px;word-break:break-all" id="joinurl"></div>
+    <div class="row" style="justify-content:center;margin-top:14px"><a class="btn ghost" id="joinbtn" href="#">Join on this device</a><button class="btn ghost" id="copy">Copy link</button></div>
+  </div>
+  <div>
+    <div class="eyebrow">Live attendee wall</div>
+    <h2 id="title">Loading…</h2>
+    <p class="muted" id="sub">New people pop in the moment they join. Tap a card to connect.</p>
+    <div class="grid" id="grid"></div>
+    <p class="dim" id="empty">Nobody yet — be the first to scan.</p>
+  </div>
+</div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const slug = param("s");
+  const ev = slug && await getEvent(slug).catch(() => null);
+  if (!ev) { $("#title").textContent = "Event not found"; $("#empty").remove(); return; }
+  document.title = ev.name + " · aftermeet";
+  $("#title").textContent = ev.name;
+  const joinUrl = location.origin + "/join.html?s=" + encodeURIComponent(slug);
+  $("#joinurl").textContent = joinUrl.replace(/^https?:\/\//, "");
+  $("#joinbtn").href = joinUrl;
+  $("#copy").onclick = () => navigator.clipboard.writeText(joinUrl).then(() => toast("Join link copied"));
+  new QRCode($("#qr"), { text: joinUrl, width: 280, height: 280, correctLevel: QRCode.CorrectLevel.M });
+
+  const seen = new Set();
+  const render = (p, isNew) => {
+    if (seen.has(p.id)) return;
+    seen.add(p.id);
+    $("#grid").insertAdjacentHTML("afterbegin", personCard(p, isNew));
+    $("#count").textContent = seen.size;
+    $("#empty").style.display = "none";
+  };
+
+  sb.channel("wall-" + ev.id)
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "attendees", filter: "event_id=eq." + ev.id },
+      (payload) => { render(payload.new, true); toast(payload.new.name + " just joined"); })
+    .subscribe();
+
+  const { data } = await sb.from("attendees").select("*").eq("event_id", ev.id).order("created_at", { ascending: true });
+  (data || []).forEach((p) => render(p, false));
+});
+</script>
+</body></html>
