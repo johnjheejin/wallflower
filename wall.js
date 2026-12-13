@@ -8,13 +8,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('#qr-panel').hidden = false;
   if (param('joined')) $('#joined').hidden = false;
   const joinUrl = new URL('join.html?s=' + encodeURIComponent(slug), location.href).href;
-  $('#joinurl').textContent = joinUrl.replace(/^https?:\/\//, '');
+  const shownUrl = joinUrl.replace(/^https?:\/\//, '');
+  const cut = shownUrl.indexOf('join.html');
+  $('#joinurl').replaceChildren(...(cut > 0 ? [shownUrl.slice(0, cut), document.createElement('wbr'), shownUrl.slice(cut)] : [shownUrl]));
   $('#joinbtn').href = joinUrl;
   $('#copy').onclick = async () => {
     try { await navigator.clipboard.writeText(joinUrl); toast('Invite link copied. Pass it on.'); }
     catch { toast('Copy this invite: ' + joinUrl); }
   };
-  try { new QRCode($('#qr'), { text: joinUrl, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M }); }
+  try { new QRCode($('#qr'), { text: joinUrl, width: 480, height: 480, correctLevel: QRCode.CorrectLevel.M }); }
   catch { $('#qr').textContent = 'Use the join button below'; }
   $('#present').onclick = async () => {
     const enabled = !document.body.classList.contains('presentation');
@@ -43,7 +45,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     people.set(p.id, p);
     $('#grid').insertAdjacentHTML('afterbegin', personCard(p, isNew));
     $('#count').textContent = people.size; $('#empty').hidden = true;
-    $('.count-block span').innerHTML = (people.size === 1 ? 'person.' : 'people.') + '<br>possibilities.';
+    $('.count-block span').innerHTML = (people.size === 1 ? 'person.' : 'people.') + '<br>Endless possibilities.';
     if (isNew) { $('#activity').textContent = p.name + ' just joined. Say hello!'; toast(p.name + ' just joined the room ↗'); }
     filterPeople();
   };
