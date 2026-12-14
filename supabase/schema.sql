@@ -29,7 +29,28 @@ create policy "events insertable" on public.events for insert to anon, authentic
 drop policy if exists "attendees readable" on public.attendees;
 create policy "attendees readable" on public.attendees for select to anon, authenticated using (true);
 drop policy if exists "attendees insertable" on public.attendees;
-create policy "attendees insertable" on public.attendees for insert to anon, authenticated with check (true);
+create policy "attendees insertable" on public.attendees for insert to anon, authenticated with check (
+  (select count(*) from public.attendees a where a.event_id = attendees.event_id) < 500
+);
+
+create or replace function public.enforce_attendee_cap()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  perform pg_advisory_xact_lock(hashtextextended(new.event_id::text, 0));
+  if (select count(*) from public.attendees where event_id = new.event_id) >= 500 then
+    raise exception using errcode = 'check_violation', message = 'Event attendee limit reached';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists attendees_cap_before_insert on public.attendees;
+create trigger attendees_cap_before_insert
+before insert on public.attendees
+for each row execute function public.enforce_attendee_cap();
 
 do $$ begin
   alter publication supabase_realtime add table public.attendees;
